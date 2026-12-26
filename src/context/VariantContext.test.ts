@@ -37,4 +37,8 @@ test("cleanup prompt keeps selected variant files and marks unselected ones for 
   assert.match(prompt, /Replace each section's variant switcher with a direct import of the selected variant: .*NavbarOverlayFloating\.tsx.*HeroCampaignSpotlight\.tsx/);
   assert.match(prompt, /Make it a normal website using only the remaining variants/);
   assert.match(prompt, /make sure the project still builds\./);
+  assert.match(prompt, /Navbar: keep Overlay Floating; deactivate Action Topbar, Centered Classic/);
+  assert.match(prompt, /Keep CompactFooter and remove DetailedFooter/);
+  assert.match(prompt, /Keep AboutOverviewVariantThree/);
+  assert.match(prompt, /Keep GalleryOverviewVariantTwo/);
 });

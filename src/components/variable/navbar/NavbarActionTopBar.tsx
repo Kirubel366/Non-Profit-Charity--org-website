@@ -141,6 +141,13 @@ export function NavbarActionTopBar({ data }: { data: NavbarData }) {
               <Heart className="h-4 w-4" />
               {data.donateLabel ?? "Donate Now"}
             </Link>
+            <Link
+              to="/volunteer"
+              onClick={() => setMobileOpen(false)}
+              className="mt-2 inline-flex items-center justify-center rounded-badge border border-border px-4 py-3 text-sm font-semibold text-foreground"
+            >
+              Volunteer
+            </Link>
           </nav>
         </div>
       </div>

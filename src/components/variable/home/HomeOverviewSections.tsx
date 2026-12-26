@@ -465,8 +465,13 @@ function GalleryOverviewVariantOne({ items }: { items: GalleryItem[] }) {
 
   return (
     <div className="mt-12 grid gap-5 lg:grid-cols-[1.3fr_0.7fr]">
-      <div className="overflow-hidden rounded-card border border-border bg-card shadow-elevation">
+      <div className="relative overflow-hidden rounded-card border border-border bg-card shadow-elevation">
         <img src={feature.mediaUri} alt={feature.title} className="h-full min-h-[300px] w-full object-cover" />
+        <div className="absolute bottom-3 left-3 rounded-badge bg-background/90 px-3 py-1">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-foreground">
+            {getGalleryCategoryLabel(feature.categoryTag)}
+          </p>
+        </div>
       </div>
 
       <div className="grid auto-rows-fr gap-4 sm:grid-cols-3 lg:grid-cols-1">

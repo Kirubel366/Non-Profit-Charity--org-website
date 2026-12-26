@@ -147,14 +147,62 @@ export const getVariantUnusedFiles = (variants: VariantState): string[] => {
   return dedupe(unused);
 };
 
+const sharedVariantCleanupTargets: Partial<Record<keyof VariantState, Record<string, string>>> = {
+  footer: {
+    "multi-column-detailed": "Keep DetailedFooter and remove CompactFooter from src/components/fixed/LegalFooter.tsx.",
+    "compact-single-row": "Keep CompactFooter and remove DetailedFooter from src/components/fixed/LegalFooter.tsx.",
+  },
+  aboutPage: {
+    "story-led": "Keep the story-led branch (AboutSection + MissionSection) and remove portrait-split and impact-led branches from src/routes/about.tsx.",
+    "portrait-split": "Keep the portrait-split branch and remove story-led and impact-led branches from src/routes/about.tsx.",
+    "impact-led": "Keep the impact-led branch and remove story-led and portrait-split branches from src/routes/about.tsx.",
+  },
+  aboutOverview: {
+    "story-panel": "Keep AboutOverviewVariantOne and remove AboutOverviewVariantTwo, AboutOverviewVariantThree, AboutOverviewVariantFour, and unused variant-map entries in src/components/variable/home/HomeOverviewSections.tsx.",
+    "spotlight-grid": "Keep AboutOverviewVariantTwo and remove AboutOverviewVariantOne, AboutOverviewVariantThree, AboutOverviewVariantFour, and unused variant-map entries in src/components/variable/home/HomeOverviewSections.tsx.",
+    "community-portrait": "Keep AboutOverviewVariantThree and remove AboutOverviewVariantOne, AboutOverviewVariantTwo, AboutOverviewVariantFour, and unused variant-map entries in src/components/variable/home/HomeOverviewSections.tsx.",
+    "trust-matrix": "Keep AboutOverviewVariantFour and remove AboutOverviewVariantOne, AboutOverviewVariantTwo, AboutOverviewVariantThree, and unused variant-map entries in src/components/variable/home/HomeOverviewSections.tsx.",
+  },
+  programsOverview: {
+    "pillar-cards": "Keep ProgramsOverviewVariantOne and remove ProgramsOverviewVariantTwo and its ternary branch in src/components/variable/home/HomeOverviewSections.tsx.",
+    "feature-showcase": "Keep ProgramsOverviewVariantTwo and remove ProgramsOverviewVariantOne and its ternary branch in src/components/variable/home/HomeOverviewSections.tsx.",
+  },
+  impactOverview: {
+    "metric-band": "Keep ImpactOverviewVariantOne and remove ImpactOverviewVariantTwo and its ternary branch in src/components/variable/home/HomeOverviewSections.tsx.",
+    "proof-panel": "Keep ImpactOverviewVariantTwo and remove ImpactOverviewVariantOne and its ternary branch in src/components/variable/home/HomeOverviewSections.tsx.",
+  },
+  galleryOverview: {
+    "feature-collage": "Keep GalleryOverviewVariantOne and remove GalleryOverviewVariantTwo and the mosaic branch in src/components/variable/home/HomeOverviewSections.tsx.",
+    "mosaic-showcase": "Keep GalleryOverviewVariantTwo and remove GalleryOverviewVariantOne and the feature-collage branch in src/components/variable/home/HomeOverviewSections.tsx.",
+  },
+  donationOverview: {
+    "support-banner": "Keep DonationOverviewVariantOne and remove DonationOverviewVariantTwo and its ternary branch in src/components/variable/home/HomeOverviewSections.tsx.",
+    "impact-panel": "Keep DonationOverviewVariantTwo and remove DonationOverviewVariantOne and its ternary branch in src/components/variable/home/HomeOverviewSections.tsx.",
+  },
+};
+
 export const getVariantCleanupPrompt = (variants: VariantState): string => {
   const selectedFiles = getVariantSelectedFiles(variants);
   const unusedFiles = getVariantUnusedFiles(variants);
+  const categories = Object.keys(variantCatalog) as Array<keyof VariantState>;
+  const selections = categories.map((category) => {
+    const selected = variants[category] as string;
+    const selectedLabel = variantCatalog[category].options.find((option) => String(option.value) === selected)?.label ?? selected;
+    const inactiveLabels = variantCatalog[category].options
+      .filter((option) => String(option.value) !== selected)
+      .map((option) => option.label);
+    return `${variantCatalog[category].label}: keep ${selectedLabel}; deactivate ${inactiveLabels.join(", ")}`;
+  });
+  const sharedCleanup = categories
+    .map((category) => sharedVariantCleanupTargets[category]?.[String(variants[category])])
+    .filter((instruction): instruction is string => Boolean(instruction));
 
   return [
     `Delete these files: ${unusedFiles.length > 0 ? unusedFiles.join(", ") : "none"}.`,
     "Remove the variant bar and all variant-switching logic (state, context, props, imports, localStorage, etc.).",
     `Replace each section's variant switcher with a direct import of the selected variant: ${selectedFiles.join(", ")}.`,
+    `Selected variant configuration: ${selections.join("; ")}.`,
+    `Remove inactive variants from shared implementations: ${sharedCleanup.join(" ")}`,
     "Make it a normal website using only the remaining variants, with no unused imports or dead code, and make sure the project still builds.",
   ].join(" ");
 };

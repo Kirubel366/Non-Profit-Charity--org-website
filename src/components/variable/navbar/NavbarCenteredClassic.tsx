@@ -131,6 +131,13 @@ export function NavbarCenteredClassic({ data }: { data: NavbarData }) {
           >
             {data.donateLabel ?? "Donate Now"}
           </Link>
+          <Link
+            to="/volunteer"
+            onClick={() => setMobileOpen(false)}
+            className="mt-2 rounded-badge border border-border px-4 py-3 text-center text-sm font-bold text-foreground"
+          >
+            Volunteer
+          </Link>
         </nav>
       </div>
     </header>
