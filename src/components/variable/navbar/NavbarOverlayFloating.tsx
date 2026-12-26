@@ -70,6 +70,12 @@ export function NavbarOverlayFloating({ data }: { data: NavbarData }) {
 
         <div className="flex items-center gap-2">
           <Link
+            to="/volunteer"
+            className="hidden rounded-badge px-3 py-2 text-sm font-semibold text-foreground/75 transition-colors hover:bg-background/60 hover:text-foreground sm:inline-flex"
+          >
+            Volunteer
+          </Link>
+          <Link
             to="/donate"
             className="hidden items-center gap-1.5 rounded-badge bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition-transform hover:scale-[1.03] sm:inline-flex"
           >
@@ -113,6 +119,13 @@ export function NavbarOverlayFloating({ data }: { data: NavbarData }) {
           >
             <Heart className="h-4 w-4" />
             {data.donateLabel ?? "Donate Now"}
+          </Link>
+          <Link
+            to="/volunteer"
+            onClick={() => setMobileOpen(false)}
+            className="mt-1 inline-flex items-center justify-center rounded-md border border-border px-3 py-2.5 text-sm font-semibold text-foreground hover:bg-muted"
+          >
+            Volunteer
           </Link>
         </nav>
       )}
