@@ -400,6 +400,7 @@ export function EventsManager() {
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
+              className="text-destructive"
               onClick={() => pendingDelete && remove.mutate(pendingDelete.id)}
             >
               Delete event

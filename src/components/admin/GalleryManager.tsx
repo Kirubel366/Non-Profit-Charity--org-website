@@ -24,6 +24,16 @@ import {
 import type { GalleryCategory } from "@/types/schema";
 import { EmptyState, LoadingRows, PanelHeader, formatDate } from "./primitives";
 import { cn } from "@/lib/utils";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 type GalleryRow = Tables<"gallery_items">;
 
@@ -65,6 +75,7 @@ export function GalleryManager() {
   const [filter, setFilter] = useState<"All" | GalleryCategory>("All");
   const [dragging, setDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [pendingDelete, setPendingDelete] = useState<GalleryRow | null>(null);
 
   const items = useQuery({
     queryKey: ["admin", "gallery"],
@@ -158,6 +169,7 @@ export function GalleryManager() {
     },
     onSuccess: () => {
       toast.success("Media removed");
+      setPendingDelete(null);
       invalidate();
     },
     onError: (error: Error) => toast.error("Delete failed", { description: error.message }),
@@ -324,7 +336,7 @@ export function GalleryManager() {
                     variant="ghost"
                     className="size-8 text-destructive hover:text-destructive"
                     aria-label={`Delete ${getGalleryCategoryLabel(row.category)} image`}
-                    onClick={() => remove.mutate(row)}
+                    onClick={() => setPendingDelete(row)}
                   >
                     <Trash2 className="size-4" aria-hidden />
                   </Button>
@@ -340,6 +352,34 @@ export function GalleryManager() {
           description="Upload photos above, or switch the filter to see the rest of the library."
         />
       )}
+
+      <AlertDialog
+        open={pendingDelete !== null}
+        onOpenChange={(open) => !open && setPendingDelete(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirm deletion</AlertDialogTitle>
+            <AlertDialogDescription>
+              This action cannot be undone. This will permanently delete the media file from the library.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel onClick={() => setPendingDelete(null)}>
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={(event) => {
+                event.preventDefault();
+                if (pendingDelete) remove.mutate(pendingDelete);
+              }}
+              className="text-destructive"
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
