@@ -3,6 +3,7 @@ import { CalendarClock, MapPin, ArrowRight } from "lucide-react";
 import type { EventsData } from "@/types/schema";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { getGalleryCategoryLabel } from "@/lib/adminConstants";
 
 interface Props {
   data: EventsData;
@@ -71,7 +72,7 @@ export function EventTimelineList({ data }: Props) {
                   </time>
                   {event.organizerTag ? (
                     <span className="rounded-badge bg-impact/10 px-2 py-0.5 font-medium text-impact">
-                      {event.organizerTag}
+                      {getGalleryCategoryLabel(event.organizerTag)}
                     </span>
                   ) : null}
                   {event.isPast ? (

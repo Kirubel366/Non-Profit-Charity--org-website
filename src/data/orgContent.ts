@@ -124,7 +124,7 @@ export const orgContent = {
       {
         id: "p4",
         title: "Mobile Healthcare",
-        categoryTag: "Healthcare",
+        categoryTag: "HealthCare",
         shortDescription:
           "Clinics on wheels reaching rural districts with no health post.",
         fullDescription:
@@ -200,7 +200,7 @@ export const orgContent = {
     items: [
       { id: "g1", title: "Reading hour", categoryTag: "Education", mediaUri: img("photo-1503676260728-1c00da094a0b"), isVideo: false },
       { id: "g2", title: "New dormitory opening", categoryTag: "Shelter", mediaUri: img("photo-1518495973542-4542c06a5843"), isVideo: false },
-      { id: "g3", title: "Vaccination drive", categoryTag: "Healthcare", mediaUri: img("photo-1576091160399-112ba8d25d1d"), isVideo: false },
+      { id: "g3", title: "Vaccination drive", categoryTag: "HealthCare", mediaUri: img("photo-1576091160399-112ba8d25d1d"), isVideo: false },
       { id: "g4", title: "Annual fundraising gala", categoryTag: "Events", mediaUri: img("photo-1511578314322-379afb476865"), isVideo: false },
       { id: "g5", title: "Community kitchen", categoryTag: "General", mediaUri: img("photo-1488521787991-ed7bbaae773c"), isVideo: false },
       { id: "g6", title: "Graduation day", categoryTag: "Education", mediaUri: img("photo-1523050854058-8df90110c9f1"), isVideo: false },
@@ -248,7 +248,7 @@ export const orgContent = {
         date: "2026-06-21",
         timeLocation: "Oromia region",
         description: "Our two mobile units crossed 48,000 lifetime patient consultations.",
-        organizerTag: "Healthcare",
+        organizerTag: "HealthCare",
         isPast: true,
         imageUri: img("photo-1576091160399-112ba8d25d1d"),
       },

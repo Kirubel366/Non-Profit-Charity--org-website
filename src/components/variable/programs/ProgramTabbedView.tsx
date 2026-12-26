@@ -4,6 +4,7 @@ import { MapPin, Users, TrendingUp, HeartHandshake, HandCoins } from "lucide-rea
 
 import type { ProgramsData } from "@/types/schema";
 import { Button } from "@/components/ui/button";
+import { getGalleryCategoryLabel } from "@/lib/adminConstants";
 
 export function ProgramTabbedView({ data }: { data: ProgramsData }) {
   const [activeId, setActiveId] = useState(data.programs[0]?.id ?? "");
@@ -38,7 +39,7 @@ export function ProgramTabbedView({ data }: { data: ProgramsData }) {
                   {program.title}
                 </span>
                 <span className="mt-0.5 block text-xs font-medium opacity-70">
-                  {program.categoryTag}
+                  {getGalleryCategoryLabel(program.categoryTag)}
                 </span>
               </button>
             );

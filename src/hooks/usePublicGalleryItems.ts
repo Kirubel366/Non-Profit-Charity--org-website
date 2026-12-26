@@ -1,20 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { GALLERY_BUCKET } from "@/lib/storageBuckets";
+import { normalizeGalleryCategory } from "@/lib/adminConstants";
 import type { GalleryCategory, GalleryItem } from "@/types/schema";
 
-const KNOWN_CATEGORIES: readonly GalleryCategory[] = [
-  "General",
-  "Education",
-  "Shelter",
-  "Healthcare",
-  "Events",
-];
-
-function toCategory(raw: string): GalleryCategory {
-  return (KNOWN_CATEGORIES as readonly string[]).includes(raw)
-    ? (raw as GalleryCategory)
-    : "General";
+function toCategory(raw: string | null | undefined): GalleryCategory {
+  return normalizeGalleryCategory(raw);
 }
 
 /**

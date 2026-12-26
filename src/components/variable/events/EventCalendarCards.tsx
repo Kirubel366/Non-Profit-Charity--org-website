@@ -3,6 +3,7 @@ import { CalendarDays, Clock, MapPin, ArrowUpRight, CheckCircle2 } from "lucide-
 import type { EventsData } from "@/types/schema";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { getGalleryCategoryLabel } from "@/lib/adminConstants";
 
 interface Props {
   data: EventsData;
@@ -86,7 +87,7 @@ export function EventCalendarCards({ data }: Props) {
                 <div className="flex flex-1 flex-col p-5">
                   {event.organizerTag ? (
                     <span className="text-[0.68rem] font-semibold uppercase tracking-wider text-impact">
-                      {event.organizerTag}
+                      {getGalleryCategoryLabel(event.organizerTag)}
                     </span>
                   ) : null}
                   <h3 className="mt-1.5 text-lg font-semibold leading-snug">

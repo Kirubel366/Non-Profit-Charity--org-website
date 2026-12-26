@@ -16,6 +16,7 @@ import { orgContent } from "@/data/orgContent";
 import { FeaturedEventsSection } from "@/components/variable/home/FeaturedEventsSection";
 import type { GalleryItem } from "@/types/schema";
 import { cn } from "@/lib/utils";
+import { getGalleryCategoryLabel } from "@/lib/adminConstants";
 
 const sectionShell =
   "mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8";
@@ -272,7 +273,7 @@ function ProgramsOverviewVariantOne() {
           <div className="p-5">
             <div className="flex items-center justify-between gap-3">
               <span className="inline-flex rounded-badge bg-trust-500/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-trust-600">
-                {program.categoryTag}
+                {getGalleryCategoryLabel(program.categoryTag)}
               </span>
               <MapPin className="size-4 text-muted-foreground" aria-hidden />
             </div>
@@ -319,7 +320,7 @@ function ProgramsOverviewVariantTwo() {
           <div key={program.id} className="rounded-card border border-border bg-secondary/30 p-5">
             <div className="flex items-center justify-between gap-3">
               <span className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                {program.categoryTag}
+                {getGalleryCategoryLabel(program.categoryTag)}
               </span>
               <Heart className="size-4 text-primary" aria-hidden />
             </div>
@@ -468,12 +469,14 @@ function GalleryOverviewVariantOne({ items }: { items: GalleryItem[] }) {
         <img src={feature.mediaUri} alt={feature.title} className="h-full min-h-[300px] w-full object-cover" />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
+      <div className="grid auto-rows-fr gap-4 sm:grid-cols-3 lg:grid-cols-1">
         {small.map((item) => (
-          <div key={item.id} className="overflow-hidden rounded-card border border-border bg-card">
-            <img src={item.mediaUri} alt={item.title} className="h-32 w-full object-cover" />
-            <div className="p-3">
-              <p className="text-sm font-semibold text-foreground">{item.title}</p>
+          <div key={item.id} className="flex min-h-32 flex-col overflow-hidden rounded-card border border-border bg-card">
+            <img src={item.mediaUri} alt={item.title} className="h-[70%] w-full object-cover" />
+            <div className="flex h-[30%] items-center px-3">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                {getGalleryCategoryLabel(item.categoryTag)}
+              </p>
             </div>
           </div>
         ))}
@@ -501,8 +504,9 @@ function GalleryOverviewVariantTwo({ items }: { items: GalleryItem[] }) {
             className={cn("w-full object-cover", index === 0 ? "h-72" : "h-52")}
           />
           <div className="p-4">
-            <p className="text-sm font-semibold text-foreground">{item.title}</p>
-            <p className="mt-1 text-xs uppercase tracking-[0.18em] text-muted-foreground">{item.categoryTag}</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+              {getGalleryCategoryLabel(item.categoryTag)}
+            </p>
           </div>
         </div>
       ))}

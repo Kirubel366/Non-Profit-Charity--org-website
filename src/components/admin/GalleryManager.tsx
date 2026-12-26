@@ -16,12 +16,16 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { GALLERY_BUCKET } from "@/lib/storageBuckets";
-import { GALLERY_CATEGORIES } from "@/lib/adminConstants";
+import {
+  GALLERY_CATEGORY_OPTIONS,
+  getGalleryCategoryLabel,
+  normalizeGalleryCategory,
+} from "@/lib/adminConstants";
+import type { GalleryCategory } from "@/types/schema";
 import { EmptyState, LoadingRows, PanelHeader, formatDate } from "./primitives";
 import { cn } from "@/lib/utils";
 
 type GalleryRow = Tables<"gallery_items">;
-
 
 function GalleryThumb({ row }: { row: GalleryRow }) {
   const [src, setSrc] = useState<string | null>(
@@ -46,7 +50,7 @@ function GalleryThumb({ row }: { row: GalleryRow }) {
   return src ? (
     <img
       src={src}
-      alt={row.category ?? row.id}
+      alt={getGalleryCategoryLabel(row.category)}
       loading="lazy"
       className="h-36 w-full object-cover"
     />
@@ -57,8 +61,8 @@ function GalleryThumb({ row }: { row: GalleryRow }) {
 
 export function GalleryManager() {
   const queryClient = useQueryClient();
-  const [category, setCategory] = useState<string>("General");
-  const [filter, setFilter] = useState<string>("All");
+  const [category, setCategory] = useState<GalleryCategory>("General");
+  const [filter, setFilter] = useState<"All" | GalleryCategory>("All");
   const [dragging, setDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
 
@@ -160,10 +164,11 @@ export function GalleryManager() {
   });
 
   const retag = useMutation({
-    mutationFn: async ({ row, tag }: { row: GalleryRow; tag: string }) => {
+    mutationFn: async ({ row, tag }: { row: GalleryRow; tag: GalleryCategory }) => {
+      const canonicalTag = normalizeGalleryCategory(tag);
       const { error } = await supabase
         .from("gallery_items")
-        .update({ category: tag })
+        .update({ category: canonicalTag })
         .eq("id", row.id);
       if (error) throw error;
     },
@@ -174,7 +179,7 @@ export function GalleryManager() {
   });
 
   const visible = (items.data ?? []).filter(
-    (row) => filter === "All" || row.category === filter,
+    (row) => filter === "All" || normalizeGalleryCategory(row.category) === filter,
   );
 
   return (
@@ -233,14 +238,17 @@ export function GalleryManager() {
         <div className="space-y-4 rounded-card border border-border bg-card p-4">
           <div className="space-y-1.5">
             <Label htmlFor="gallery-category">Tag new uploads as</Label>
-            <Select value={category} onValueChange={setCategory}>
+            <Select
+              value={category}
+              onValueChange={(value) => setCategory(normalizeGalleryCategory(value))}
+            >
               <SelectTrigger id="gallery-category">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                {GALLERY_CATEGORIES.map((option) => (
-                  <SelectItem key={option} value={option}>
-                    {option}
+                {GALLERY_CATEGORY_OPTIONS.map(({ value, label }) => (
+                  <SelectItem key={value} value={value}>
+                    {label}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -248,15 +256,20 @@ export function GalleryManager() {
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="gallery-filter">Filter library</Label>
-            <Select value={filter} onValueChange={setFilter}>
+            <Select
+              value={filter}
+              onValueChange={(value) =>
+                setFilter(value === "All" ? "All" : normalizeGalleryCategory(value))
+              }
+            >
               <SelectTrigger id="gallery-filter">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="All">All categories</SelectItem>
-                {GALLERY_CATEGORIES.map((option) => (
-                  <SelectItem key={option} value={option}>
-                    {option}
+                {GALLERY_CATEGORY_OPTIONS.map(({ value, label }) => (
+                  <SelectItem key={value} value={value}>
+                    {label}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -279,30 +292,29 @@ export function GalleryManager() {
             >
               <GalleryThumb row={row} />
               <div className="space-y-3 p-3">
-                <div className="flex items-start justify-between gap-2">
-                  <p className="min-w-0 flex-1 truncate text-sm font-semibold">
-                    {row.title}
-                  </p>
-                  <Badge variant="outline">{row.category}</Badge>
+                <div className="flex items-start justify-start gap-2">
+                  <Badge variant="outline">{getGalleryCategoryLabel(row.category)}</Badge>
                 </div>
                 <p className="text-xs text-muted-foreground">
                   Added {formatDate(row.created_at)}
                 </p>
                 <div className="flex items-center gap-2">
                   <Select
-                    value={row.category}
-                    onValueChange={(tag) => retag.mutate({ row, tag })}
+                    value={normalizeGalleryCategory(row.category)}
+                    onValueChange={(tag) =>
+                      retag.mutate({ row, tag: normalizeGalleryCategory(tag) })
+                    }
                   >
                     <SelectTrigger
                       className="h-8 flex-1 text-xs"
-                      aria-label={`Change category for ${row.title}`}
+                      aria-label={`Change category for ${getGalleryCategoryLabel(row.category)} image`}
                     >
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {GALLERY_CATEGORIES.map((option) => (
-                        <SelectItem key={option} value={option}>
-                          {option}
+                      {GALLERY_CATEGORY_OPTIONS.map(({ value, label }) => (
+                        <SelectItem key={value} value={value}>
+                          {label}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -311,7 +323,7 @@ export function GalleryManager() {
                     size="icon"
                     variant="ghost"
                     className="size-8 text-destructive hover:text-destructive"
-                    aria-label={`Delete ${row.title}`}
+                    aria-label={`Delete ${getGalleryCategoryLabel(row.category)} image`}
                     onClick={() => remove.mutate(row)}
                   >
                     <Trash2 className="size-4" aria-hidden />

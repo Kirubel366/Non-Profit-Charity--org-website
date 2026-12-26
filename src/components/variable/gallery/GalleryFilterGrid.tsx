@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
-import type { GalleryData } from "@/types/schema";
+import type { GalleryCategory, GalleryData } from "@/types/schema";
+import { GALLERY_CATEGORY_OPTIONS, getGalleryCategoryLabel } from "@/lib/adminConstants";
 import { cn } from "@/lib/utils";
 
-const FILTERS = ["All", "Healthcare", "Education", "Shelter", "Events"] as const;
-type Filter = (typeof FILTERS)[number];
+type Filter = "All" | GalleryCategory;
 
 export function GalleryFilterGrid({ data }: { data: GalleryData }) {
   const [filter, setFilter] = useState<Filter>("All");
@@ -23,20 +23,33 @@ export function GalleryFilterGrid({ data }: { data: GalleryData }) {
           aria-label="Filter gallery by category"
           className="flex w-max min-w-full gap-2 sm:justify-center"
         >
-          {FILTERS.map((option) => (
+          <button
+            role="tab"
+            aria-selected={filter === "All"}
+            onClick={() => setFilter("All")}
+            className={cn(
+              "shrink-0 rounded-badge border px-4 py-2 text-sm font-semibold transition-colors",
+              filter === "All"
+                ? "border-primary bg-primary text-primary-foreground shadow-sm"
+                : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground",
+            )}
+          >
+            All
+          </button>
+          {GALLERY_CATEGORY_OPTIONS.map(({ value, label }) => (
             <button
-              key={option}
+              key={value}
               role="tab"
-              aria-selected={filter === option}
-              onClick={() => setFilter(option)}
+              aria-selected={filter === value}
+              onClick={() => setFilter(value)}
               className={cn(
                 "shrink-0 rounded-badge border px-4 py-2 text-sm font-semibold transition-colors",
-                filter === option
+                filter === value
                   ? "border-primary bg-primary text-primary-foreground shadow-sm"
                   : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground",
               )}
             >
-              {option}
+              {label}
             </button>
           ))}
         </div>
@@ -65,7 +78,9 @@ export function GalleryFilterGrid({ data }: { data: GalleryData }) {
                 />
               </div>
               <figcaption className="flex items-center justify-center gap-2 p-4">
-                <span className="text-xl font-semibold text-foreground">{item.categoryTag}</span>
+                <span className="text-xl font-semibold text-foreground">
+                  {getGalleryCategoryLabel(item.categoryTag)}
+                </span>
               </figcaption>
             </motion.figure>
           ))}

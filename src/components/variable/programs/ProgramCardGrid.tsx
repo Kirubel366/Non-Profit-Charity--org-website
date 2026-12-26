@@ -10,6 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { getGalleryCategoryLabel } from "@/lib/adminConstants";
 
 export function ProgramCardGrid({ data }: { data: ProgramsData }) {
   const [active, setActive] = useState<ProgramItem | null>(null);
@@ -32,7 +33,7 @@ export function ProgramCardGrid({ data }: { data: ProgramsData }) {
                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
               />
               <span className="absolute left-3 top-3 rounded-badge bg-surface-glass px-3 py-1 text-xs font-semibold text-brand-700 backdrop-blur">
-                {program.categoryTag}
+                {getGalleryCategoryLabel(program.categoryTag)}
               </span>
             </div>
 
@@ -78,7 +79,7 @@ export function ProgramCardGrid({ data }: { data: ProgramsData }) {
               </div>
               <DialogHeader className="px-6 pt-6 text-left">
                 <span className="w-fit rounded-badge bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">
-                  {active.categoryTag}
+                  {getGalleryCategoryLabel(active.categoryTag)}
                 </span>
                 <DialogTitle className="text-2xl">{active.title}</DialogTitle>
                 <DialogDescription className="text-base leading-relaxed">

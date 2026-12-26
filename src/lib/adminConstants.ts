@@ -40,10 +40,30 @@ export const RECEIPT_STATUSES = [
 ] as const;
 export type ReceiptStatus = (typeof RECEIPT_STATUSES)[number];
 
-export const GALLERY_CATEGORIES = [
-  "Education",
-  "Shelter",
-  "Healthcare",
-  "Events",
-  "General",
+export const GALLERY_CATEGORY_OPTIONS = [
+  { value: "Education", label: "Education" },
+  { value: "Shelter", label: "Shelter" },
+  { value: "HealthCare", label: "Healthcare" },
+  { value: "Events", label: "Events" },
+  { value: "General", label: "General" },
 ] as const;
+
+export const GALLERY_CATEGORIES = GALLERY_CATEGORY_OPTIONS.map(
+  ({ value }) => value,
+) as (typeof GALLERY_CATEGORY_OPTIONS)[number]["value"][];
+
+export function normalizeGalleryCategory(
+  raw: string | null | undefined,
+): (typeof GALLERY_CATEGORY_OPTIONS)[number]["value"] {
+  if (!raw) return "General";
+  const normalized = raw.trim().toLowerCase().replace(/[\s_-]+/g, "");
+  const match = GALLERY_CATEGORY_OPTIONS.find(
+    ({ value }) => value.toLowerCase().replace(/[\s_-]+/g, "") === normalized,
+  );
+  return match?.value ?? "General";
+}
+
+export function getGalleryCategoryLabel(raw: string | null | undefined): string {
+  const canonical = normalizeGalleryCategory(raw);
+  return GALLERY_CATEGORY_OPTIONS.find(({ value }) => value === canonical)?.label ?? "General";
+}

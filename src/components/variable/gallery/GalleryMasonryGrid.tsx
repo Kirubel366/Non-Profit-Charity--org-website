@@ -3,6 +3,7 @@ import { Expand } from "lucide-react";
 
 import type { GalleryData, GalleryItem } from "@/types/schema";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { getGalleryCategoryLabel } from "@/lib/adminConstants";
 
 export function GalleryMasonryGrid({ data }: { data: GalleryData }) {
   const [active, setActive] = useState<GalleryItem | null>(null);
@@ -29,7 +30,9 @@ export function GalleryMasonryGrid({ data }: { data: GalleryData }) {
               </span>
             </div>
             <div className="flex items-start justify-between gap-2 p-4">
-              <span className="min-w-0 text-lg font-semibold leading-snug text-foreground">{item.categoryTag}</span>
+              <span className="min-w-0 text-lg font-semibold leading-snug text-foreground">
+                {getGalleryCategoryLabel(item.categoryTag)}
+              </span>
             </div>
           </button>
         ))}
@@ -48,7 +51,7 @@ export function GalleryMasonryGrid({ data }: { data: GalleryData }) {
               </div>
               <div className="p-5">
                 <span className="rounded-badge bg-trust-500/10 px-2.5 py-1 text-xs font-semibold text-trust-600">
-                  {active.categoryTag}
+                  {getGalleryCategoryLabel(active.categoryTag)}
                 </span>
               </div>
             </div>
